@@ -8,6 +8,7 @@ SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_SCRIPTS = [
     "import_1688_catalog.py",
+    "import_bamboo_cutlery.py",
     "audit_and_translate_images.py",
     "localize_1688_images.py",
     "build_kb.py",

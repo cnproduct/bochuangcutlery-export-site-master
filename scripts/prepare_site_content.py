@@ -185,6 +185,18 @@ categories_master = [
         "meta_desc": "Bulk disposable ice cream, gelato, yogurt, and cake tasting spoons in individually wrapped or bulk packs, plus food-grade measuring scoops from Guangdong factory."
     },
     {
+        "id": "bamboo-wooden-cutlery-sets",
+        "name": "Bamboo & Wooden Cutlery & Spoons",
+        "slug": "bamboo-wooden-cutlery-sets",
+        "sku_prefix": "BC-BW",
+        "bluf": "100% natural Moso bamboo and FSC acacia/beechwood spoons, honey dippers, mini spice scoops, and compostable disposable bamboo knife-fork-spoon sets for eco hospitality and retail.",
+        "icon": "🎋",
+        "banner": "/images/categories/bamboo-wooden-cutlery-sets.jpg",
+        "meta_title": "Bamboo & Wooden Cutlery, Honey & Coffee Spoons OEM | BOCHUANG",
+        "meta_keywords": "bamboo cutlery manufacturer, wooden spoon wholesale OEM, disposable bamboo knife fork spoon, acacia wood honey spoon factory, eco wooden tableware",
+        "meta_desc": "Wholesale natural bamboo honey spoons, acacia wood coffee spoons, and compostable bamboo disposable knife-fork-spoon sets. FDA & LFGB certified FOB China."
+    },
+    {
         "id": "custom-laser-engraved-gift-packaging",
         "name": "Engraved Gift Box & Holiday Cutlery",
         "slug": "custom-laser-engraved-gift-packaging",

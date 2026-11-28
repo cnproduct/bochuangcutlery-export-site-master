@@ -187,10 +187,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--max-ai-edits", type=int, default=40)
     ap.add_argument("--model", default="gpt-image-2.6-sunburst")
+    ap.add_argument("--prefix", default="", help="Only scan files matching prefix")
     args = ap.parse_args()
 
     curated = json.loads(CURATED_PATH.read_text(encoding="utf-8"))
-    prod_files = sorted(PROD_DIR.glob("*.jpg"))
+    prod_files = sorted(PROD_DIR.glob(f"{args.prefix}*.jpg"))
     prod_by_fname = {Path(p["image"]).name: p for p in curated}
 
     print(f"🔍 Step 3.1: Running Swift Vision CJK BBox OCR across {len(prod_files)} product images...")

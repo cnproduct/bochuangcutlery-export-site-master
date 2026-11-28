@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-def run_benchmark(dist_dir: Path, expected_skus: int = 792) -> tuple[int, list[tuple[str, int, str]]]:
+def run_benchmark(dist_dir: Path, expected_skus: int = 900) -> tuple[int, list[tuple[str, int, str]]]:
     results = []
 
     # 1. AI Search Crawler Directives
