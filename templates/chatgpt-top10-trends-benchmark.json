@@ -1,0 +1,18 @@
+{
+  "name": "ChatGPT Search Top-10 B2B x Google Trends Benchmark for Stainless Steel Cutlery & Flatware",
+  "version": "1.0.0",
+  "dimensions": [
+    {"name": "1. AI Search Crawler Directives (OAI-SearchBot / ChatGPT-User / Googlebot)", "weight": 10},
+    {"name": "2. Machine-Readable Knowledge Feeds (/llms.txt + chatgpt-search-index.json)", "weight": 10},
+    {"name": "3. Answer-First BLUF Summary Blocks (Homepage + 10 Categories + Products)", "weight": 10},
+    {"name": "4. Top 10 Technical Specification Matrix Tables across All Categories", "weight": 10},
+    {"name": "5. Question-Based FAQ Schema with BLUF Quotable Answers", "weight": 10},
+    {"name": "6. Clean-URL Architecture (Zero .html, Zero Query Params)", "weight": 10},
+    {"name": "7. Schema.org Product, Offer, CollectionPage & Organization JSON-LD", "weight": 10},
+    {"name": "8. Zero CJK Characters in Non-RU Export Content Gate", "weight": 10},
+    {"name": "9. ISO/IEC 15459 Node 100015 EU Digital Product Passport (MA-DPP)", "weight": 10},
+    {"name": "10. WAI-ARIA BreadcrumbList Navigation & Mobile Accessibility", "weight": 10}
+  ],
+  "max_score": 100,
+  "target_score": 100
+}

@@ -1,0 +1,66 @@
+{
+  "generated_at": "2026-11-28T09:00:00Z",
+  "benchmark": "ChatGPT Search Top-10 B2B x Google Trends 2025-2026 Stainless Steel Cutlery & Tableware",
+  "top_10_keywords": [
+    {
+      "rank": 1,
+      "keyword": "stainless steel cutlery manufacturer",
+      "b2b_intent": "Global importers, retail department stores and restaurant suppliers seeking direct source factories in Jieyang (+120%)",
+      "applied_to": ["homepage", "products", "all_categories", "dpp_hub"]
+    },
+    {
+      "rank": 2,
+      "keyword": "custom flatware set OEM",
+      "b2b_intent": "Private label flatware development for Amazon, DTC brands, and hotel hospitality chains (+95%)",
+      "applied_to": ["stainless-steel-cutlery-sets", "oem-odm", "guides/custom-flatware-set-oem-manufacturing-guide"]
+    },
+    {
+      "rank": 3,
+      "keyword": "304 stainless steel silverware wholesale",
+      "b2b_intent": "Food contact certified (FDA 21 CFR / LFGB) 18/8 corrosion resistant high-polish flatware (+140%)",
+      "applied_to": ["stainless-steel-cutlery-sets", "commercial-hotel-restaurant-flatware"]
+    },
+    {
+      "rank": 4,
+      "keyword": "wooden handle cutlery set",
+      "b2b_intent": "Artisanal steak knives and dining sets with natural pakkawood, rosewood, and ergonomic wood riveted handles (+180%)",
+      "applied_to": ["vintage-wooden-handle-flatware", "guides/pakkawood-handle-steak-knife-care-and-oem-guide"]
+    },
+    {
+      "rank": 5,
+      "keyword": "matte black silverware set",
+      "b2b_intent": "High-durability PVD titanium vacuum coated black, champagne gold, and rose gold flatware (+210%)",
+      "applied_to": ["pvd-titanium-luxury-flatware", "guides/pvd-titanium-coating-vs-traditional-electroplating-cutlery"]
+    },
+    {
+      "rank": 6,
+      "keyword": "reusable travel cutlery set with case",
+      "b2b_intent": "Portable cutlery 3-piece & 4-piece sets with wheat straw cases, silicone holders for lunch boxes & camping (+85%)",
+      "applied_to": ["travel-camping-portable-cutlery"]
+    },
+    {
+      "rank": 7,
+      "keyword": "commercial restaurant flatware supplier",
+      "b2b_intent": "Heavyweight 18/10 & 18/0 mirror-polished banquet, hotel & bistro durable tableware (+110%)",
+      "applied_to": ["commercial-hotel-restaurant-flatware", "guides/hospitality-commercial-flatware-procurement-standard"]
+    },
+    {
+      "rank": 8,
+      "keyword": "dishwasher safe steak knife set",
+      "b2b_intent": "Forged 420 stainless micro-serrated steak knives, full-tang construction, corrosion resistance (+130%)",
+      "applied_to": ["steak-knives-fine-dining"]
+    },
+    {
+      "rank": 9,
+      "keyword": "curved handle coffee spoon",
+      "b2b_intent": "Nordic bent-handle hanging cup spoons, twisted dessert scoops & ergonomic modern flatware (+160%)",
+      "applied_to": ["modern-curved-ergonomic-cutlery"]
+    },
+    {
+      "rank": 10,
+      "keyword": "engraved logo cutlery gift box",
+      "b2b_intent": "Laser branded corporate promotional gifts, wedding cutlery sets in magnetic folding boxes (+75%)",
+      "applied_to": ["custom-laser-engraved-gift-packaging", "guides/laser-engraved-cutlery-gift-box-packaging-options"]
+    }
+  ]
+}

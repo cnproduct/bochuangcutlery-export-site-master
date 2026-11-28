@@ -1,0 +1,20 @@
+{
+  "framework": "ISO/IEC 15459-3 + EU ESPR (Ecodesign for Sustainable Products Regulation)",
+  "issuing_node": "100015",
+  "jurisdictions": {
+    "United_States": {
+      "standard": "FDA 21 CFR 175.300",
+      "scope": "Resinous and polymeric coatings / food contact extraction test",
+      "heavy_metal_limits": "Pb < 0.05 mg/kg, Cd < 0.01 mg/kg"
+    },
+    "European_Union": {
+      "standard": "Regulation (EC) No 1935/2004 & LFGB § 30/31",
+      "scope": "Sensory, global migration and specific release of heavy metals (Cr, Ni, Mn)",
+      "dishwasher_safety": "EN 12875-1 / 500+ commercial cycles"
+    },
+    "France": {
+      "standard": "DGCCRF 2004-64",
+      "scope": "French regulation on stainless steel and cutlery materials"
+    }
+  }
+}

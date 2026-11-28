@@ -1,0 +1,25 @@
+{
+  "version": "2.0.0",
+  "domain": "bochuangcutlery.com",
+  "base_url": "https://www.bochuangcutlery.com",
+  "brand": "BOCHUANG",
+  "title_rule": {
+    "max_length": 68,
+    "pattern_sku": "{short_name} ({sku}) | BOCHUANG Cutlery",
+    "pattern_cat": "{Category Name} Wholesale & OEM Factory | BOCHUANG",
+    "pattern_guide": "{Guide Title} | BOCHUANG Cutlery B2B Guide"
+  },
+  "description_rule": {
+    "min_length": 140,
+    "max_length": 160,
+    "must_include": ["BOCHUANG", "China", "wholesale", "OEM"]
+  },
+  "required_meta": [
+    "viewport", "description", "keywords", "robots",
+    "og:title", "og:description", "og:url", "og:type", "og:image",
+    "twitter:card", "twitter:title", "twitter:description", "twitter:image"
+  ],
+  "required_jsonld": [
+    "Organization", "WebSite", "BreadcrumbList"
+  ]
+}
