@@ -14,18 +14,18 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(os.environ.get("BOCHUANG_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
+ROOT = Path(".")
 SITE = ROOT / "site"
 DIST = SITE / "dist"
 TEMPLATES = ROOT / "templates"
 DATA = SITE / "data"
 
-DOMAIN = "bochuangcutlery.com"
+DOMAIN = "cutleryoem.com"
 BASE_URL = f"https://www.{DOMAIN}"
 COMPANY_EN = "Jieyang Bochuang Hardware Products Co., Ltd."
 COMPANY_ZH = "揭阳市博创五金制品有限公司"
 BRAND = "BOCHUANG"
-EMAIL = "sales@bochuangcutlery.com"
+EMAIL = "sales@cutleryoem.com"
 PORT = "Shantou Port / Shenzhen Port"
 NOW_ISO = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 

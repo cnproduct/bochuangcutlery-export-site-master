@@ -41,7 +41,7 @@ def run_benchmark(dist_dir: Path, expected_skus: int = 210) -> tuple[int, list[t
     # 6. Clean-URL Architecture
     sitemap = (dist_dir / "sitemap.xml").read_text(encoding="utf-8", errors="ignore") if (dist_dir / "sitemap.xml").exists() else ""
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-    ok6 = len(locs) >= 200 and all(".html" not in loc and "?" not in loc for loc in locs) and (f"https://www.bochuangcutlery.com/" in locs)
+    ok6 = len(locs) >= 200 and all(".html" not in loc and "?" not in loc for loc in locs) and (f"https://www.cutleryoem.com/" in locs)
     results.append(("6. Clean-URL Architecture (Zero .html, Zero ? in sitemap)", 10 if ok6 else 0, "OK" if ok6 else "Found .html or ? in sitemap"))
 
     # 7. Schema.org Product, Offer, CollectionPage & Organization
@@ -75,7 +75,7 @@ if __name__ == "__main__":
     total, details = run_benchmark(args.dist_dir)
     print(f"\n=======================================================")
     print(f"ChatGPT Search Top-10 B2B x Google Trends Benchmark Scorecard")
-    print(f"Target: BOCHUANG CUTLERY (bochuangcutlery.com)")
+    print(f"Target: BOCHUANG CUTLERY (cutleryoem.com)")
     print(f"=======================================================")
     for title, score, note in details:
         print(f"[{score:2d}/10] {title} -> {note}")
