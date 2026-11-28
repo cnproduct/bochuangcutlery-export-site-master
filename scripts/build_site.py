@@ -29,7 +29,8 @@ PORT = "Shantou Port / Shenzhen Port"
 def load_data():
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
-def get_header(active_page=""):
+def get_header(active_page="", categories=None):
+    cat_dropdown_items = "".join(f'<li><a href="/{c['slug']}">{html.escape(c['name'])}</a></li>' for c in (categories or []))
     return f'''
   <header class="site-header">
     <div class="top-bar">
@@ -49,16 +50,7 @@ def get_header(active_page=""):
           <li class="dropdown">
             <a href="/products" class="dropdown-toggle {'active' if active_page == 'categories' else ''}">Categories ▾</a>
             <ul class="dropdown-menu">
-              <li><a href="/stainless-steel-cutlery-sets">Stainless Steel Cutlery Sets</a></li>
-              <li><a href="/steak-knives-fine-dining">Steak Knives &amp; Fine Dining</a></li>
-              <li><a href="/vintage-wooden-handle-flatware">Vintage Wooden Handle Cutlery</a></li>
-              <li><a href="/modern-curved-ergonomic-cutlery">Modern Curved &amp; Ergonomic</a></li>
-              <li><a href="/pvd-titanium-luxury-flatware">PVD Titanium Luxury Color</a></li>
-              <li><a href="/travel-camping-portable-cutlery">Travel &amp; Camping Portable</a></li>
-              <li><a href="/stainless-steel-chopsticks">Stainless Steel Chopsticks</a></li>
-              <li><a href="/commercial-hotel-restaurant-flatware">Commercial Hotel &amp; Restaurant</a></li>
-              <li><a href="/kitchen-utensils-dining-gadgets">Kitchen Utensils &amp; Gadgets</a></li>
-              <li><a href="/custom-laser-engraved-gift-packaging">Custom Logo &amp; Gift Packaging</a></li>
+              {cat_dropdown_items}
             </ul>
           </li>
           <li><a href="/oem-odm" class="{'active' if active_page == 'oem' else ''}">OEM / ODM</a></li>
@@ -73,7 +65,8 @@ def get_header(active_page=""):
   </header>
 '''
 
-def get_footer():
+def get_footer(categories=None):
+    footer_cat_items = "".join(f'<li><a href="/{c['slug']}">{html.escape(c['name'])}</a></li>' for c in (categories or [])[:6])
     return f'''
   <footer class="site-footer">
     <div class="container footer-grid">
@@ -85,12 +78,7 @@ def get_footer():
       <div class="footer-col">
         <h4 class="footer-title">Product Categories</h4>
         <ul class="footer-links">
-          <li><a href="/stainless-steel-cutlery-sets">Cutlery &amp; Flatware Sets</a></li>
-          <li><a href="/steak-knives-fine-dining">Forged Steak Knives</a></li>
-          <li><a href="/vintage-wooden-handle-flatware">Pakkawood Handle Cutlery</a></li>
-          <li><a href="/pvd-titanium-luxury-flatware">PVD Titanium Black &amp; Gold</a></li>
-          <li><a href="/travel-camping-portable-cutlery">Reusable Travel Cutlery</a></li>
-          <li><a href="/commercial-hotel-restaurant-flatware">Hospitality Grade Flatware</a></li>
+          {footer_cat_items}
         </ul>
       </div>
       <div class="footer-col">
@@ -162,7 +150,9 @@ def get_footer():
   </div>
 '''
 
-def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, breadcrumbs=None):
+def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, breadcrumbs=None, keywords=None, og_image=None, categories=None):
+    kw_str = keywords or "stainless steel cutlery manufacturer, custom flatware set OEM, 304 stainless steel silverware wholesale, pure titanium camping cutlery, biodegradable PLA cutlery wholesale, Jieyang tableware China"
+    og_img = og_image or f"{BASE_URL}/images/logo.svg"
     schema_tags = ""
     if jsonld:
         schema_tags = f'\n  <script type="application/ld+json">\n{json.dumps(jsonld, indent=2, ensure_ascii=False)}\n  </script>'
@@ -191,7 +181,7 @@ def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{html.escape(title)}</title>
   <meta name="description" content="{html.escape(desc)}">
-  <meta name="keywords" content="stainless steel cutlery manufacturer, custom flatware set OEM, 304 stainless steel silverware wholesale, steak knives factory, PVD gold flatware, Jieyang tableware China">
+  <meta name="keywords" content="{html.escape(kw_str)}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{canonical}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -203,25 +193,25 @@ def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, 
   <meta property="og:description" content="{html.escape(desc)}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="{BASE_URL}/images/logo.svg">
+  <meta property="og:image" content="{og_img}">
   <meta property="og:site_name" content="BOCHUANG Cutlery">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{html.escape(title)}">
   <meta name="twitter:description" content="{html.escape(desc)}">
-  <meta name="twitter:image" content="{BASE_URL}/images/logo.svg">
+  <meta name="twitter:image" content="{og_img}">
   <!-- CSS -->
   <link rel="stylesheet" href="/css/design-tokens.css">
   <link rel="stylesheet" href="/css/style.css">
   {schema_tags}
 </head>
 <body>
-  {get_header(active)}
+  {get_header(active, categories)}
   {bc_html}
   <main id="main-content">
     {body_content}
   </main>
-  {get_footer()}
+  {get_footer(categories)}
   <script src="/js/main.js" defer></script>
 </body>
 </html>
@@ -264,7 +254,11 @@ def build_all():
             </div>'''
         for c in categories
     ])
-    featured_skus = products[:12]
+    featured_skus = []
+    for c in categories:
+        c_items = [p for p in products if p["category"] == c["id"]]
+        featured_skus.extend(c_items[:2])
+    featured_skus = featured_skus[:24]
     feat_products_html = "".join([
         f'''<div class="prod-card">
               <a href="/product/{p['slug']}" class="prod-img-wrap">
@@ -300,7 +294,7 @@ def build_all():
           <p class="hero-sub">Direct B2B manufacturer specializing in SUS 304 &amp; 410 flatware sets, forged 420 steak knives, pakkawood handle cutlery, and PVD titanium luxury dining ware. Certified FDA 21 CFR 175.300 and EU LFGB compliant.</p>
           <div class="hero-actions">
             <a href="/contact" class="btn-primary btn-lg">Request Factory Quotation</a>
-            <a href="/products" class="btn-outline btn-lg">Browse 210+ Curated SKUs</a>
+            <a href="/products" class="btn-outline btn-lg">Browse {len(products)} Real Export SKUs</a>
           </div>
           <div class="hero-trust">
             <span>✓ 500-Set Trial MOQ</span>
@@ -321,7 +315,7 @@ def build_all():
     <section class="section categories-section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">10 Strategic Stainless Steel Cutlery Categories</h2>
+          <h2 class="section-title">{len(categories)} Strategic Cutlery &amp; Tableware Categories</h2>
           <p class="section-sub">Engineered for retail chains, department stores, HORECA hospitality, and private label DTC brands.</p>
         </div>
         <div class="categories-grid">
@@ -340,7 +334,7 @@ def build_all():
           {feat_products_html}
         </div>
         <div class="text-center mt-8">
-          <a href="/products" class="btn-primary">View Full 210-SKU Export Catalog →</a>
+          <a href="/products" class="btn-primary">View All {len(products)} Verified Export SKUs →</a>
         </div>
       </div>
     </section>
@@ -456,7 +450,9 @@ def build_all():
         canonical=f"{BASE_URL}/",
         body_content=home_body,
         active="home",
-        jsonld=home_jsonld
+        jsonld=home_jsonld,
+        keywords=company.get("secondary_keywords"),
+        categories=categories
     )
     (DIST_DIR / "index.html").write_text(home_html, encoding="utf-8")
     sitemap_urls.append((f"{BASE_URL}/", "1.0", "daily"))
@@ -579,7 +575,10 @@ def build_all():
             body_content=cat_body,
             active="categories",
             jsonld=cat_jsonld,
-            breadcrumbs=breadcrumbs
+            breadcrumbs=breadcrumbs,
+            keywords=cat.get("meta_keywords"),
+            og_image=f"{BASE_URL}{cat['banner']}",
+            categories=categories
         )
         (cat_dir / "index.html").write_text(cat_page_html, encoding="utf-8")
         sitemap_urls.append((f"{BASE_URL}/{cat_id}", "0.9", "weekly"))
@@ -688,16 +687,17 @@ def build_all():
         }
 
         breadcrumbs = [("Home", "/"), ("Categories", "/products"), (p["category_name"], f"/{p['category']}"), (p["sku"], "")]
-        clean_title = re.sub(r"\s*\[[^\]]+\]\s*$", "", p["name_en"]).strip()
-        clean_desc_name = re.sub(r"\s*\[[^\]]+\]\s*$", "", p["name_en"]).strip()
         prod_html = wrap_page(
-            title=f"{clean_title[:52]} ({p['sku']}) | BOCHUANG Cutlery",
-            desc=f"Source {p['name_en']} ({p['sku']}) wholesale direct from Jieyang Bochuang Hardware factory: {p['material']}, {p['finish']}, {p['thickness']}. FDA & LFGB certified.",
+            title=p.get("seo_title") or f"{p['name_en'][:48]} ({p['sku']}) | BOCHUANG",
+            desc=p.get("meta_description") or f"Source {p['name_en']} ({p['sku']}) wholesale by BOCHUANG OEM factory: {p['material']}, {p['finish']}. FDA & LFGB certified.",
             canonical=f"{BASE_URL}/product/{slug}",
             body_content=prod_body,
             active="products",
             jsonld=prod_jsonld,
-            breadcrumbs=breadcrumbs
+            breadcrumbs=breadcrumbs,
+            keywords=p.get("meta_keywords"),
+            og_image=f"{BASE_URL}{p['image']}",
+            categories=categories
         )
         (prod_dir / "index.html").write_text(prod_html, encoding="utf-8")
         sitemap_urls.append((f"{BASE_URL}/product/{slug}", "0.8", "weekly"))
@@ -730,7 +730,7 @@ def build_all():
     <div class="page-header">
       <div class="container">
         <h1>Comprehensive B2B Cutlery &amp; Tableware Export Catalog</h1>
-        <p class="page-subtitle">Browse {len(products)} standard production models across 10 strategic cutlery categories. Filter by product line or search by SKU.</p>
+        <p class="page-subtitle">Browse {len(products)} standard production models across {len(categories)} strategic cutlery &amp; tableware categories. Filter by product line or search by SKU.</p>
       </div>
     </div>
     <section class="section">
@@ -757,7 +757,8 @@ def build_all():
         canonical=f"{BASE_URL}/products",
         body_content=products_body,
         active="products",
-        breadcrumbs=[("Home", "/"), ("Products Catalog", "")]
+        breadcrumbs=[("Home", "/"), ("Products Catalog", "")],
+        categories=categories
     ), encoding="utf-8")
     sitemap_urls.append((f"{BASE_URL}/products", "0.9", "daily"))
 
@@ -782,7 +783,7 @@ def build_all():
         <div class="page-header"><div class="container"><h1>About Bochuang Cutlery Factory</h1><p class="page-subtitle">Direct manufacturer of high-precision stainless steel flatware and kitchenware in Jieyang, Guangdong.</p></div></div>
         <section class="section"><div class="container"><div class="about-content">
           <h2>China's Cutlery Capital Advantage</h2>
-          <p>Jieyang Bochuang Hardware Products Co., Ltd. is situated in Rongcheng District, Jieyang City, Guangdong Province—the epicentre of China's stainless steel tableware and kitchenware manufacturing. Spanning over 8,500 m² of modern industrial facilities, our plant integrates raw coil slitters, cold-forging presses, automatic grinding robots, and 12 mirror buffing lines.</p>
+          <p>Jieyang Bochuang Hardware Products Co., Ltd. is situated in Rongcheng District, Jieyang City, Guangdong Province—the epicentre of China's stainless steel tableware and kitchenware manufacturing. Spanning over 6,000+ m² of modern industrial facilities, our plant integrates raw coil slitters, cold-forging presses, automatic grinding robots, and 12 mirror buffing lines.</p>
           <div class="stats-grid mt-6">{home_stats_html}</div>
         </div></div></section>
         ''', "about"),
@@ -843,7 +844,8 @@ def build_all():
             canonical=f"{BASE_URL}/{p_slug}",
             body_content=p_body,
             active=p_active,
-            breadcrumbs=[("Home", "/"), (p_title.split("|")[0].strip(), "")]
+            breadcrumbs=[("Home", "/"), (p_title.split("|")[0].strip(), "")],
+            categories=categories
         )
         (p_dir / "index.html").write_text(p_html, encoding="utf-8")
         sitemap_urls.append((f"{BASE_URL}/{p_slug}", "0.7", "monthly"))
@@ -893,7 +895,8 @@ def build_all():
             canonical=f"{BASE_URL}/guides/{g_slug}",
             body_content=g_body,
             active="categories",
-            breadcrumbs=[("Home", "/"), ("Guides", "/products"), (art["title"][:30] + "...", "")]
+            breadcrumbs=[("Home", "/"), ("Guides", "/products"), (art["title"][:30] + "...", "")],
+            categories=categories
         )
         (g_dir / "index.html").write_text(g_html, encoding="utf-8")
         sitemap_urls.append((f"{BASE_URL}/guides/{g_slug}", "0.7", "monthly"))
@@ -930,6 +933,7 @@ Sitemap: {BASE_URL}/sitemap.xml
 Sitemap: {BASE_URL}/sitemap-dpp.xml
 '''
     (DIST_DIR / "robots.txt").write_text(robots_txt, encoding="utf-8")
+    (DIST_DIR / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY, encoding="utf-8")
 
     # 9. llms.txt & llms-full.txt
     llms_txt = f'''# BOCHUANG Cutlery & Tableware (Jieyang Bochuang Hardware Products Co., Ltd.)
@@ -938,22 +942,13 @@ Sitemap: {BASE_URL}/sitemap-dpp.xml
 - Website: {BASE_URL}
 - Official Export Desk: {EMAIL}
 - Export Ports: Shantou Port / Shenzhen Port (Yantian / Shekou)
-- Active Catalog: 210 Curated Models across 10 B2B Categories
-- Minimum Order: 500 sets (Trial) / 1,200 sets (Custom Logo/PVD Color)
+- Active Catalog: {len(products)} Real Verified Models across {len(categories)} B2B Categories
+- Minimum Order: 300–500 sets (Trial) / 1,200 sets (Custom Logo/PVD Color)
 - Compliance: FDA 21 CFR 175.300, EU LFGB § 30/31, DGCCRF, ISO 9001:2015, BSCI
-- Capacity: 8,500 m² plant, 75 workers, 85 stamping presses, 12 mirror polishing lines, 3,500,000+ pieces/month
+- Capacity: 6,000+ m² plant, 51–100 skilled staff, 85 stamping presses, 12 mirror polishing lines, 3,500,000+ pieces/month
 
 ## Categories:
-1. Stainless Steel Cutlery Sets: {BASE_URL}/stainless-steel-cutlery-sets
-2. Forged Steak Knives & Fine Dining: {BASE_URL}/steak-knives-fine-dining
-3. Vintage Wooden Handle Flatware: {BASE_URL}/vintage-wooden-handle-flatware
-4. Modern Curved & Ergonomic Cutlery: {BASE_URL}/modern-curved-ergonomic-cutlery
-5. PVD Titanium Luxury Color Flatware: {BASE_URL}/pvd-titanium-luxury-flatware
-6. Travel & Camping Portable Cutlery: {BASE_URL}/travel-camping-portable-cutlery
-7. 304 Stainless Steel Chopsticks: {BASE_URL}/stainless-steel-chopsticks
-8. Commercial Hotel & Restaurant Flatware: {BASE_URL}/commercial-hotel-restaurant-flatware
-9. Kitchen Utensils & Food Gadgets: {BASE_URL}/kitchen-utensils-dining-gadgets
-10. Custom Engraved Logo & Gift Packaging: {BASE_URL}/custom-laser-engraved-gift-packaging
+{chr(10).join(f"{i+1}. {c['name']}: {BASE_URL}/{c['slug']}" for i, c in enumerate(categories))}
 '''
     (DIST_DIR / "llms.txt").write_text(llms_txt, encoding="utf-8")
     (DIST_DIR / "llms-full.txt").write_text(llms_txt, encoding="utf-8")

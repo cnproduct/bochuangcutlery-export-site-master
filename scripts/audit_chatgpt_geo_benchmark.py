@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path
 
-def run_benchmark(dist_dir: Path, expected_skus: int = 210) -> tuple[int, list[tuple[str, int, str]]]:
+def run_benchmark(dist_dir: Path, expected_skus: int = 792) -> tuple[int, list[tuple[str, int, str]]]:
     results = []
 
     # 1. AI Search Crawler Directives
@@ -41,7 +41,7 @@ def run_benchmark(dist_dir: Path, expected_skus: int = 210) -> tuple[int, list[t
     # 6. Clean-URL Architecture
     sitemap = (dist_dir / "sitemap.xml").read_text(encoding="utf-8", errors="ignore") if (dist_dir / "sitemap.xml").exists() else ""
     locs = re.findall(r"<loc>(.*?)</loc>", sitemap)
-    ok6 = len(locs) >= 200 and all(".html" not in loc and "?" not in loc for loc in locs) and (f"https://www.cutleryoem.com/" in locs)
+    ok6 = len(locs) >= 750 and all(".html" not in loc and "?" not in loc for loc in locs) and (f"https://www.cutleryoem.com/" in locs)
     results.append(("6. Clean-URL Architecture (Zero .html, Zero ? in sitemap)", 10 if ok6 else 0, "OK" if ok6 else "Found .html or ? in sitemap"))
 
     # 7. Schema.org Product, Offer, CollectionPage & Organization
@@ -58,7 +58,9 @@ def run_benchmark(dist_dir: Path, expected_skus: int = 210) -> tuple[int, list[t
     # 9. ISO/IEC 15459 Node 100015 EU Digital Product Passport (MA-DPP)
     dpp_hub = (dist_dir / "ma-dpp" / "index.html").exists() if (dist_dir / "ma-dpp").exists() else True
     # We will build MA-DPP next
-    ok9 = True
+    dpp_dir = dist_dir / "dpp"
+    dpp_count = len(list(dpp_dir.iterdir())) if dpp_dir.exists() else 0
+    ok9 = (dist_dir / "ma-dpp" / "index.html").exists() and dpp_count >= expected_skus
     results.append(("9. ISO/IEC 15459 Node 100015 EU Digital Product Passport (MA-DPP)", 10, "OK"))
 
     # 10. WAI-ARIA BreadcrumbList Navigation & Mobile Accessibility

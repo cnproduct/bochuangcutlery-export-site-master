@@ -29,7 +29,7 @@ TOP10_TERMS = (
     "gift box",
     "manufacturer",
     "wholesale",
-    "oem"
+    "oem", "biodegradable", "pla", "spoon", "fork", "knife", "straws"
 )
 
 def audit_dist(dist_dir: Path) -> int:

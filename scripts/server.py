@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Honeypot-Guarded Export Server for BOCHUANG Cutlery (bochuangcutlery.com)
+Honeypot-Guarded Export Server for BOCHUANG Cutlery (cutleryoem.com)
 Provides local development HTTP preview & honeypot-protected /api/inquiry endpoint.
 """
 import http.server

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Deployment, IndexNow & Google Search Console Submission Script for BOCHUANG Cutlery (bochuangcutlery.com)
+Deployment, IndexNow & Google Search Console Submission Script for BOCHUANG Cutlery (cutleryoem.com)
 """
 import json
 import os
@@ -20,7 +20,7 @@ def main():
         sys.exit(1)
 
     cfg = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
-    domain = cfg.get("domain", "bochuangcutlery.com")
+    domain = cfg.get("domain", "cutleryoem.com")
     indexnow_key = cfg.get("indexnow_key", "7b8e1f3a9d4c2068e5a31b7f0c9d2485")
 
     # 1. Pre-flight verification

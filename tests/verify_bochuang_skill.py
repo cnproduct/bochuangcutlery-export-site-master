@@ -7,14 +7,19 @@ from pathlib import Path
 SKILL_ROOT = Path(__file__).resolve().parent.parent
 
 REQUIRED_SCRIPTS = [
+    "import_1688_catalog.py",
+    "audit_and_translate_images.py",
+    "localize_1688_images.py",
     "build_kb.py",
+    "prepare_site_content.py",
     "generate_brand_assets.py",
     "build_site.py",
     "optimize_meta_seo.py",
     "audit_chatgpt_geo_benchmark.py",
     "run_orchestrator.py",
     "deploy_and_submit_gsc.py",
-    "server.py",
+    "submit_gsc.py",
+    "server.py"
 ]
 
 REQUIRED_TEMPLATES = [
@@ -25,7 +30,7 @@ REQUIRED_TEMPLATES = [
     "chatgpt-top10-trends-benchmark.json",
     "chatgpt-google-trends-top10-keywords.json",
     "design-tokens.css",
-    "standards-cross-reference.json",
+    "standards-cross-reference.json"
 ]
 
 FORBIDDEN_PATTERNS = [
@@ -34,12 +39,11 @@ FORBIDDEN_PATTERNS = [
     re.compile(r"AIza[0-9A-Za-z_-]{25,}"),
     re.compile(r"wideway", re.I),
     re.compile(r"amy@widewaygroup", re.I),
+    re.compile(r"Naike11\.\."),
 ]
 
 def main():
     errors = []
-
-    # 1. Script compilation & leak test
     for s in REQUIRED_SCRIPTS:
         p = SKILL_ROOT / "scripts" / s
         if not p.exists():
@@ -54,7 +58,6 @@ def main():
             if pat.search(txt):
                 errors.append(f"Forbidden pattern {pat.pattern} found in scripts/{s}")
 
-    # 2. Template verification
     for t in REQUIRED_TEMPLATES:
         p = SKILL_ROOT / "templates" / t
         if not p.exists():
