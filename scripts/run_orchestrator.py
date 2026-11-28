@@ -14,7 +14,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path(".")
+ROOT = Path("/Users/happy/Library/CloudStorage/GoogleDrive-cnproduct@gmail.com/我的云端硬盘/WPS同步盘/耐科AI创新小组/naikewebistes/bochuang-cutlery-portal")
 SITE = ROOT / "site"
 DIST = SITE / "dist"
 TEMPLATES = ROOT / "templates"
@@ -123,6 +123,11 @@ def run():
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{BASE_URL}/dpp/dpp-{sku_clean}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:title" content="MA-DPP Digital Product Passport: {p['name_en'][:40]} ({sku}) | BOCHUANG">
+  <meta property="og:description" content="Official ISO/IEC 15459 Node 100015 EU Digital Product Passport for {p['name_en']} ({sku}). Material circularity, FDA & LFGB compliance verification.">
+  <meta property="og:image" content="{BASE_URL}{p['image']}">
+  <meta property="og:url" content="{BASE_URL}/dpp/dpp-{sku_clean}">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/css/design-tokens.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -228,6 +233,11 @@ def run():
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{BASE_URL}/ma-dpp">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <meta property="og:title" content="EU ESPR MA-DPP Digital Product Passport Registry ({len(dpp_catalog)} SKUs) | BOCHUANG">
+  <meta property="og:description" content="Official public registry of ISO/IEC 15459 Node 100015 Digital Product Passports for {len(dpp_catalog)} Bochuang stainless steel cutlery SKUs.">
+  <meta property="og:image" content="{BASE_URL}/images/logo.svg">
+  <meta property="og:url" content="{BASE_URL}/ma-dpp">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/css/design-tokens.css">
   <link rel="stylesheet" href="/css/style.css">
 </head>
