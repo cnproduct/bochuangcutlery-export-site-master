@@ -14,7 +14,7 @@ import re
 from datetime import datetime, timezone
 from pathlib import Path
 
-ROOT = Path("/Users/happy/Library/CloudStorage/GoogleDrive-cnproduct@gmail.com/我的云端硬盘/WPS同步盘/耐科AI创新小组/naikewebistes/bochuang-cutlery-portal")
+ROOT = Path(os.environ.get("BOCHUANG_ROOT", str(Path(__file__).resolve().parent.parent))).resolve()
 SITE = ROOT / "site"
 DIST = SITE / "dist"
 TEMPLATES = ROOT / "templates"
