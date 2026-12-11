@@ -17,6 +17,7 @@ REQUIRED_SCRIPTS = [
     "build_site.py",
     "optimize_meta_seo.py",
     "audit_chatgpt_geo_benchmark.py",
+    "optimize_geo_orchestrator.py",
     "run_orchestrator.py",
     "deploy_and_submit_gsc.py",
     "submit_gsc.py",
@@ -41,6 +42,7 @@ FORBIDDEN_PATTERNS = [
     re.compile(r"wideway", re.I),
     re.compile(r"amy@widewaygroup", re.I),
     re.compile(r"Naike11\.\."),
+    re.compile(r"43\.172\.85\.128"),
 ]
 
 def main():

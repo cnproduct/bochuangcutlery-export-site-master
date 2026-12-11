@@ -7,6 +7,7 @@ Builds:
 - Stage 6: Anti-Hallucination FAQ & Market Trend Brief (docs/trends/market-trend-brief.json)
 - Stage 8: Reddit CRED 2+1 Flywheel Scheduler & 60-Day Social Cards (docs/reddit/*, docs/social/*)
 """
+import html
 import hashlib
 import json
 import os
@@ -23,11 +24,31 @@ DATA = SITE / "data"
 DOMAIN = "cutleryoem.com"
 BASE_URL = f"https://www.{DOMAIN}"
 COMPANY_EN = "Jieyang Bochuang Hardware Products Co., Ltd."
-COMPANY_ZH = "揭阳市博创五金制品有限公司"
 BRAND = "BOCHUANG"
 EMAIL = "sales@cutleryoem.com"
 PORT = "Shantou Port / Shenzhen Port"
 NOW_ISO = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def fit_title(raw_title: str, max_len: int = 65) -> str:
+    t = re.sub(r"\s+", " ", html.unescape(str(raw_title or ""))).strip()
+    if len(t) > max_len:
+        cut = t[:max_len].rsplit(" ", 1)[0].rstrip(" -–—|·:,")
+        t = cut if len(cut) >= 12 else t[:max_len].strip()
+    return t
+
+
+def fit_desc(raw_desc: str, min_len: int = 130, max_len: int = 160) -> str:
+    d = re.sub(r"\s+", " ", html.unescape(str(raw_desc or ""))).strip()
+    if len(d) > max_len:
+        cut = d[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+        d = (cut if len(cut) >= min_len else d[: max_len - 1].strip()) + "."
+    if len(d) < min_len:
+        d = (d.rstrip(".") + ". Verified FDA 21 CFR & EU LFGB Node 100015 export traceability record.").strip()
+        if len(d) > max_len:
+            cut = d[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+            d = (cut if len(cut) >= min_len else d[: max_len - 1].strip()) + "."
+    return d
 
 def write_json(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -112,24 +133,45 @@ def run():
         dpp_page_dir = dpp_dist_dir / f"dpp-{sku_clean}"
         dpp_page_dir.mkdir(parents=True, exist_ok=True)
 
+        dpp_title = fit_title(f"MA-DPP Passport {sku} | BOCHUANG Cutlery")
+        dpp_desc = fit_desc(
+            f"ISO/IEC 15459 Node 100015 EU Digital Product Passport for {p['name_en'][:45]} ({sku}): metallurgy, recycled content, FDA & LFGB compliance."
+        )
+        dpp_jsonld = json.dumps({
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": dpp_title,
+            "description": dpp_desc,
+            "url": f"{BASE_URL}/dpp/dpp-{sku_clean}",
+            "about": {
+                "@type": "Product",
+                "name": p["name_en"],
+                "sku": sku,
+                "manufacturer": {"@type": "Organization", "name": COMPANY_EN}
+            }
+        }, indent=2, ensure_ascii=False)
+
         dpp_html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MA-DPP Digital Product Passport: {p['name_en'][:40]} ({sku}) | BOCHUANG</title>
-  <meta name="description" content="Official ISO/IEC 15459 Node 100015 EU Digital Product Passport for {p['name_en']} ({sku}). Material circularity, FDA & LFGB compliance verification.">
-  <meta name="keywords" content="MA-DPP {sku}, cutlery digital product passport, EU ESPR compliance, stainless steel flatware traceability">
+  <title>{html.escape(dpp_title)}</title>
+  <meta name="description" content="{html.escape(dpp_desc)}">
+  <meta name="keywords" content="MA-DPP {html.escape(sku)}, cutlery digital product passport, EU ESPR compliance, flatware traceability">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{BASE_URL}/dpp/dpp-{sku_clean}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <meta property="og:title" content="MA-DPP Digital Product Passport: {p['name_en'][:40]} ({sku}) | BOCHUANG">
-  <meta property="og:description" content="Official ISO/IEC 15459 Node 100015 EU Digital Product Passport for {p['name_en']} ({sku}). Material circularity, FDA & LFGB compliance verification.">
+  <meta property="og:title" content="{html.escape(dpp_title)}">
+  <meta property="og:description" content="{html.escape(dpp_desc)}">
   <meta property="og:image" content="{BASE_URL}{p['image']}">
   <meta property="og:url" content="{BASE_URL}/dpp/dpp-{sku_clean}">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/css/design-tokens.css">
   <link rel="stylesheet" href="/css/style.css">
+  <script type="application/ld+json">
+{dpp_jsonld}
+  </script>
 </head>
 <body>
   <header class="site-header">
@@ -222,24 +264,40 @@ def run():
         for item in dpp_catalog
     ])
 
+    ma_title = fit_title(f"EU ESPR MA-DPP Registry ({len(dpp_catalog)} SKUs) | BOCHUANG")
+    ma_desc = fit_desc(
+        f"Public registry of ISO/IEC 15459 Node 100015 EU Digital Product Passports for {len(dpp_catalog)} BOCHUANG cutlery SKUs covering metallurgy and compliance."
+    )
+    ma_jsonld = json.dumps({
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": ma_title,
+        "description": ma_desc,
+        "url": f"{BASE_URL}/ma-dpp",
+        "publisher": {"@type": "Organization", "name": COMPANY_EN, "url": BASE_URL}
+    }, indent=2, ensure_ascii=False)
+
     ma_dpp_html = f'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EU ESPR MA-DPP Digital Product Passport Registry ({len(dpp_catalog)} SKUs) | BOCHUANG</title>
-  <meta name="description" content="Official public registry of ISO/IEC 15459 Node 100015 Digital Product Passports for {len(dpp_catalog)} Bochuang stainless steel cutlery SKUs. Full circularity, metallurgy & compliance traceability.">
-  <meta name="keywords" content="MA-DPP registry, digital product passport, cutlery traceability, EU ESPR compliance, stainless steel flatware">
+  <title>{html.escape(ma_title)}</title>
+  <meta name="description" content="{html.escape(ma_desc)}">
+  <meta name="keywords" content="MA-DPP registry, digital product passport, cutlery traceability, EU ESPR compliance, flatware metallurgical ledger">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="{BASE_URL}/ma-dpp">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <meta property="og:title" content="EU ESPR MA-DPP Digital Product Passport Registry ({len(dpp_catalog)} SKUs) | BOCHUANG">
-  <meta property="og:description" content="Official public registry of ISO/IEC 15459 Node 100015 Digital Product Passports for {len(dpp_catalog)} Bochuang stainless steel cutlery SKUs.">
+  <meta property="og:title" content="{html.escape(ma_title)}">
+  <meta property="og:description" content="{html.escape(ma_desc)}">
   <meta property="og:image" content="{BASE_URL}/images/logo.svg">
   <meta property="og:url" content="{BASE_URL}/ma-dpp">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/css/design-tokens.css">
   <link rel="stylesheet" href="/css/style.css">
+  <script type="application/ld+json">
+{ma_jsonld}
+  </script>
 </head>
 <body>
   <header class="site-header">

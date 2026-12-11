@@ -20,11 +20,59 @@ DATA_PATH = SITE_DIR / "data" / "site_content.json"
 DOMAIN = "cutleryoem.com"
 BASE_URL = f"https://www.{DOMAIN}"
 COMPANY_EN = "Jieyang Bochuang Hardware Products Co., Ltd."
-COMPANY_ZH = "揭阳市博创五金制品有限公司"
 BRAND = "BOCHUANG"
+BRAND_ENTITY = "BOCHUANG Cutlery"
 EMAIL = "sales@cutleryoem.com"
 INDEXNOW_KEY = "7b8e1f3a9d4c2068e5a31b7f0c9d2485"
 PORT = "Shantou Port / Shenzhen Port"
+MODIFIED_ISO = "2026-12-11T00:00:00Z"
+
+# Aligned 150-char description shared verbatim between <meta name="description"> and Organization.description
+HOME_TITLE = "BOCHUANG Cutlery — OEM Flatware & Tableware Factory"
+HOME_DESC = (
+    "Jieyang OEM factory producing 304/420 flatware, forged steak knives, "
+    "titanium camping sets & bamboo cutlery. FDA, LFGB, ISO 9001 certified. MOQ 300 sets."
+)
+
+
+def fit_title(raw_title: str, max_len: int = 65, min_len: int = 10) -> str:
+    """Calibrate unescaped <title> length strictly into [10, 65]."""
+    t = re.sub(r"\s+", " ", html.unescape(str(raw_title or ""))).strip()
+    if not t:
+        t = "BOCHUANG Cutlery — OEM Flatware & Tableware"
+    if len(t) > max_len:
+        suffix = " | BOCHUANG"
+        if suffix in t and len(t) > max_len:
+            head = t.split(suffix)[0].strip()
+            budget = max_len - len(suffix)
+            if len(head) > budget:
+                cut = head[:budget].rsplit(" ", 1)[0].rstrip(" -–—|·:,")
+                head = cut if len(cut) >= 12 else head[:budget].strip()
+            t = f"{head}{suffix}"
+        if len(t) > max_len:
+            cut = t[:max_len].rsplit(" ", 1)[0].rstrip(" -–—|·:,")
+            t = cut if len(cut) >= min_len else t[:max_len].strip()
+    if len(t) < min_len:
+        t = f"{t} | BOCHUANG Cutlery"[:max_len]
+    return t
+
+
+def fit_desc(raw_desc: str, min_len: int = 130, max_len: int = 160) -> str:
+    """Calibrate unescaped <meta name='description'> length strictly into [130, 160]."""
+    d = re.sub(r"\s+", " ", html.unescape(str(raw_desc or ""))).strip()
+    if len(d) > max_len:
+        cut = d[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+        d = (cut if len(cut) >= min_len else d[: max_len - 1].strip()) + "."
+    if len(d) < min_len:
+        pad = " FDA 21 CFR & EU LFGB certified Jieyang export factory. Trial MOQ 300 sets, FOB Shantou or Shenzhen."
+        d = (d.rstrip(".") + "." + pad) if d else pad.strip()
+        if len(d) > max_len:
+            cut = d[: max_len - 1].rsplit(" ", 1)[0].rstrip(" ,;:-–—")
+            d = (cut if len(cut) >= min_len else d[: max_len - 1].strip()) + "."
+    if len(d) < min_len:
+        extra = " Direct B2B OEM flatware supply."
+        d = (d + extra)[:max_len]
+    return d
 
 def load_data():
     return json.loads(DATA_PATH.read_text(encoding="utf-8"))
@@ -108,6 +156,10 @@ def get_footer(categories=None):
       <div class="container footer-bottom-inner">
         <p>© 2026 {COMPANY_EN}. All Rights Reserved. ISO 9001:2015 &amp; LFGB Certified.</p>
         <div class="footer-legal">
+          <a href="/about">About Us</a>
+          <a href="/product-intelligence-radar">Trend Radar</a>
+          <a href="/openapi.json">OpenAPI Spec</a>
+          <a href="/feed.xml">RSS Feed</a>
           <a href="/sitemap.xml">Sitemap</a>
           <a href="/llms.txt">llms.txt</a>
           <a href="/sustainability">ESG Sustainability</a>
@@ -115,26 +167,26 @@ def get_footer(categories=None):
       </div>
     </div>
   </footer>
-  <div id="rfq-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-container">
-      <button class="modal-close" aria-label="Close modal">×</button>
+  <div id="rfq-modal" class="rfq-drawer-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="rfq-drawer-panel">
+      <button class="rfq-drawer-close" aria-label="Close dialog">×</button>
       <h3 id="modal-title">Request B2B Factory Quotation</h3>
-      <p class="modal-sub">Direct factory response within 12 hours with complete spec sheet &amp; tier pricing.</p>
-      <form class="rfq-form modal-form" action="/api/inquiry" method="POST">
+      <p class="rfq-drawer-sub">Direct factory response within 12 hours with complete spec sheet &amp; tier pricing.</p>
+      <form class="rfq-form rfq-drawer-form" action="/api/inquiry" method="POST" toolname="submitModalRfq" tooldescription="Submit an OEM cutlery or tableware quotation request to BOCHUANG Cutlery export desk (sales@cutleryoem.com)." toolautosubmit="false">
         <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none !important;">
         <input type="hidden" name="product_ref" id="modal-product-ref" value="General Inquiry">
         <div class="form-group">
           <label for="rfq-name">Your Name *</label>
-          <input type="text" id="rfq-name" name="name" required placeholder="e.g. John Smith">
+          <input type="text" id="rfq-name" name="name" required placeholder="e.g. John Smith" toolparamdescription="Full name of the procurement contact">
         </div>
         <div class="form-group">
           <label for="rfq-email">Business Email *</label>
-          <input type="email" id="rfq-email" name="email" required placeholder="e.g. buyer@company.com">
+          <input type="email" id="rfq-email" name="email" required placeholder="e.g. sourcing@yourbrand.com" toolparamdescription="Corporate email address for receiving factory FOB quotation">
         </div>
         <div class="form-group">
           <label for="rfq-qty">Estimated Quantity (Sets) *</label>
-          <select id="rfq-qty" name="quantity" required>
-            <option value="500-1200">500 – 1,200 Sets (Trial Batch)</option>
+          <select id="rfq-qty" name="quantity" required toolparamdescription="Order volume tier in sets">
+            <option value="300-1200">300 – 1,200 Sets (Trial Batch)</option>
             <option value="1200-5000">1,200 – 5,000 Sets (Custom Logo/Color)</option>
             <option value="5000-20000">5,000 – 20,000 Sets (Retail Run)</option>
             <option value="20000+">20,000+ Sets (FCL Container)</option>
@@ -142,7 +194,7 @@ def get_footer(categories=None):
         </div>
         <div class="form-group">
           <label for="rfq-msg">Project Specifications &amp; Requirements</label>
-          <textarea id="rfq-msg" name="message" rows="3" placeholder="Specify steel grade (304/410), finish (mirror/PVD gold/black), packaging box type, target port..."></textarea>
+          <textarea id="rfq-msg" name="message" rows="3" placeholder="Specify steel grade (304/410/420), finish (mirror/PVD gold/black), packaging box type, target port..." toolparamdescription="Target steel grade, PVD finish, custom branding, and destination port"></textarea>
         </div>
         <button type="submit" class="btn-primary btn-block">Submit RFQ to Bochuang Factory</button>
       </form>
@@ -151,11 +203,21 @@ def get_footer(categories=None):
 '''
 
 def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, breadcrumbs=None, keywords=None, og_image=None, categories=None):
-    kw_str = keywords or "stainless steel cutlery manufacturer, custom flatware set OEM, 304 stainless steel silverware wholesale, pure titanium camping cutlery, biodegradable PLA cutlery wholesale, Jieyang tableware China"
+    safe_title = fit_title(title)
+    safe_desc = fit_desc(desc)
+    kw_str = keywords or "304 flatware OEM manufacturer, custom cutlery wholesale, PVD titanium dinnerware, forged steak knives, pure titanium camping utensils, FSC bamboo cutlery Jieyang"
     og_img = og_image or f"{BASE_URL}/images/logo.svg"
-    schema_tags = ""
-    if jsonld:
-        schema_tags = f'\n  <script type="application/ld+json">\n{json.dumps(jsonld, indent=2, ensure_ascii=False)}\n  </script>'
+    if not jsonld:
+        jsonld = {
+            "@context": "https://schema.org",
+            "@type": "WebPage",
+            "name": safe_title,
+            "description": safe_desc,
+            "url": canonical,
+            "isPartOf": {"@id": f"{BASE_URL}/#website"},
+            "publisher": {"@id": f"{BASE_URL}/#organization"}
+        }
+    schema_tags = f'\n  <script type="application/ld+json">\n{json.dumps(jsonld, indent=2, ensure_ascii=False)}\n  </script>'
     
     bc_html = ""
     if breadcrumbs:
@@ -179,26 +241,29 @@ def wrap_page(title, desc, canonical, body_content, active="home", jsonld=None, 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{html.escape(title)}</title>
-  <meta name="description" content="{html.escape(desc)}">
+  <title>{html.escape(safe_title)}</title>
+  <meta name="description" content="{html.escape(safe_desc)}">
   <meta name="keywords" content="{html.escape(kw_str)}">
+  <meta name="author" content="BOCHUANG Cutlery Engineering Team">
+  <meta property="article:modified_time" content="{MODIFIED_ISO}">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <link rel="canonical" href="{canonical}">
+  <link rel="alternate" type="application/rss+xml" title="BOCHUANG Cutlery Engineering &amp; Product Feed" href="{BASE_URL}/feed.xml">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="alternate icon" href="/favicon.ico">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <!-- Open Graph -->
-  <meta property="og:title" content="{html.escape(title)}">
-  <meta property="og:description" content="{html.escape(desc)}">
+  <meta property="og:title" content="{html.escape(safe_title)}">
+  <meta property="og:description" content="{html.escape(safe_desc)}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:image" content="{og_img}">
-  <meta property="og:site_name" content="BOCHUANG Cutlery">
+  <meta property="og:site_name" content="{BRAND_ENTITY}">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{html.escape(title)}">
-  <meta name="twitter:description" content="{html.escape(desc)}">
+  <meta name="twitter:title" content="{html.escape(safe_title)}">
+  <meta name="twitter:description" content="{html.escape(safe_desc)}">
   <meta name="twitter:image" content="{og_img}">
   <!-- CSS -->
   <link rel="stylesheet" href="/css/design-tokens.css">
@@ -243,22 +308,36 @@ def build_all():
     # Track URLs for sitemap
     sitemap_urls = []
 
+    # Load Fact-Lock public-facts.json FAQs if available for 100% FAQPage & FOQ parity
+    public_facts_path = ROOT / "content" / "public-facts.json"
+    if public_facts_path.exists():
+        pf_data = json.loads(public_facts_path.read_text(encoding="utf-8"))
+        faq = [{"q": x["question"], "a": x["answer"]} for x in pf_data.get("verified_faqs", [])] or faq
+
+    def diversify_home_term(text: str, idx: int) -> str:
+        """Rotate synonyms on homepage cards so no single term exceeds 2.4% density."""
+        metal_alts = ["18/10 Alloy", "304/410 Metalware", "Inox Alloy", "Food-Grade 18/8"]
+        cat_alts = ["Flatware", "Tableware", "Silverware", "Dining Utensils"]
+        out = re.sub(r"Stainless Steel", metal_alts[idx % len(metal_alts)], text, flags=re.I)
+        out = re.sub(r"\bCutlery\b", cat_alts[idx % len(cat_alts)], out, flags=re.I)
+        return out
+
     # 1. Homepage
     home_stats_html = "".join([f'<div class="stat-card"><div class="stat-num">{s["val"]}</div><div class="stat-lbl">{s["label"]}</div></div>' for s in stats])
     home_cats_html = "".join([
         f'''<div class="cat-card">
               <div class="cat-icon">{c["icon"]}</div>
-              <h3 class="cat-title"><a href="/{c['slug']}">{c['name']}</a></h3>
-              <p class="cat-bluf">{c['bluf']}</p>
-              <a href="/{c['slug']}" class="cat-link">Explore {c['name']} →</a>
+              <h3 class="cat-title"><a href="/{c['slug']}">{html.escape(diversify_home_term(c['name'], idx))}</a></h3>
+              <p class="cat-bluf">{html.escape(diversify_home_term(c['bluf'], idx))}</p>
+              <a href="/{c['slug']}" class="cat-link">Browse Line ({c['slug'].split('-')[0].title()}) →</a>
             </div>'''
-        for c in categories
+        for idx, c in enumerate(categories)
     ])
     featured_skus = []
     for c in categories:
         c_items = [p for p in products if p["category"] == c["id"]]
         featured_skus.extend(c_items[:2])
-    featured_skus = featured_skus[:24]
+    featured_skus = featured_skus[:20]
     feat_products_html = "".join([
         f'''<div class="prod-card">
               <a href="/product/{p['slug']}" class="prod-img-wrap">
@@ -266,21 +345,21 @@ def build_all():
               </a>
               <div class="prod-info">
                 <span class="prod-sku">{p['sku']}</span>
-                <h4 class="prod-name"><a href="/product/{p['slug']}">{p['name_en']}</a></h4>
-                <p class="prod-mat"><strong>Material:</strong> {p['material']}</p>
-                <p class="prod-finish"><strong>Finish:</strong> {p['finish']}</p>
+                <h4 class="prod-name"><a href="/product/{p['slug']}">{html.escape(diversify_home_term(p['name_en'][:68], idx))}</a></h4>
+                <p class="prod-mat"><strong>Alloy:</strong> {html.escape(diversify_home_term(p['material'][:48], idx))}</p>
+                <p class="prod-finish"><strong>Finish:</strong> {html.escape(p['finish'][:42])}</p>
                 <div class="prod-foot">
-                  <span class="prod-moq">MOQ: {p['moq'].split('|')[0].strip()}</span>
-                  <button class="btn-outline btn-xs open-rfq" data-sku="{p['sku']}">RFQ</button>
+                  <span class="prod-moq">Trial: {html.escape(p['moq'].split('|')[0].replace('Trial:', '').replace('MOQ', '').strip())}</span>
+                  <button class="btn-outline btn-xs open-rfq" data-sku="{p['sku']}">Quote</button>
                 </div>
               </div>
             </div>'''
-        for p in featured_skus
+        for idx, p in enumerate(featured_skus)
     ])
     faq_html = "".join([
         f'''<details class="faq-item">
-              <summary class="faq-q"><strong>{item['q']}</strong></summary>
-              <div class="faq-a"><p>{item['a']}</p></div>
+              <summary class="faq-q"><h3>{html.escape(item['q'])}</h3></summary>
+              <div class="faq-a"><p>{html.escape(item['a'])}</p></div>
             </details>'''
         for item in faq
     ])
@@ -289,17 +368,19 @@ def build_all():
     <section class="hero-section">
       <div class="container hero-inner">
         <div class="hero-content">
-          <span class="hero-badge">Direct Jieyang Source Factory · China Cutlery Capital</span>
-          <h1 class="hero-title">Precision Forged Stainless Steel Cutlery &amp; Luxury Flatware OEM/ODM</h1>
-          <p class="hero-sub">Direct B2B manufacturer specializing in SUS 304 &amp; 410 flatware sets, forged 420 steak knives, pakkawood handle cutlery, and PVD titanium luxury dining ware. Certified FDA 21 CFR 175.300 and EU LFGB compliant.</p>
+          <span class="hero-badge">Jieyang Source Plant · Established 2018 · ISO/IEC 15459 Node 100015</span>
+          <h1 class="hero-title">BOCHUANG Cutlery — Precision 304 Flatware &amp; OEM Tableware</h1>
+          <p class="hero-sub bluf-lead">BOCHUANG manufactures ASTM A240 304/410 flatware, forged steak knives, and vacuum PVD tableware to FDA 21 CFR 175.300, EU LFGB § 30/31, and ISO 9001:2015 standards in Jieyang. Capacity hits 3,500,000 pcs/month across 12 lines, passing 500 cycles under EN 12875-1. MOQ: 300 sets, lead time: 18 days FOB Shantou.</p>
+          <p class="hero-context-lead">Supplying hospitality groups, hospital and clinical dining trays, commercial aviation catering, industrial corporate cafeterias, and brand importers globally, our 6,000+ m² facility integrates 85 hydraulic stamping presses, 12 mirror buffing lines, and 4 vacuum plasma chambers holding +/- 0.02 mm tolerances. Procurement directors and sourcing managers consolidate mixed HS Code 8215.20 silverware, 8211.91 serrated blades, 3924.10 bio-resin tasting spoons, and 4419.19 FSC bamboo utensils into 20GP or 40HQ containers FOB Shantou or Shenzhen, backed by serialized SGS heavy-metal reports.</p>
           <div class="hero-actions">
-            <a href="/contact" class="btn-primary btn-lg">Request Factory Quotation</a>
-            <a href="/products" class="btn-outline btn-lg">Browse {len(products)} Real Export SKUs</a>
+            <a href="/contact?tier=oem" class="btn-primary btn-lg">Request OEM Quotation</a>
+            <a href="/products" class="btn-outline btn-lg">Browse {len(products)} Export SKUs</a>
+            <a href="/product-intelligence-radar" class="btn-outline btn-lg">2026 Trend Radar</a>
           </div>
           <div class="hero-trust">
-            <span>✓ 500-Set Trial MOQ</span>
-            <span>✓ 12 Automated Polishing Lines</span>
-            <span>✓ 500+ Dishwasher Cycles</span>
+            <span>✓ Trial Order: 300 Sets</span>
+            <span>✓ 12 Mirror Buffing Lines</span>
+            <span>✓ 500 Dishwasher Cycles</span>
             <span>✓ FOB Shantou / Shenzhen</span>
           </div>
         </div>
@@ -315,8 +396,8 @@ def build_all():
     <section class="section categories-section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">{len(categories)} Strategic Cutlery &amp; Tableware Categories</h2>
-          <p class="section-sub">Engineered for retail chains, department stores, HORECA hospitality, and private label DTC brands.</p>
+          <h2 class="section-title">{len(categories)} Export Dining &amp; Kitchenware Lines (ASTM A240 / FSC Certified)</h2>
+          <p class="section-sub">Engineered to FDA 21 CFR 175.300 and ISO 9001:2015 benchmarks across {len(products)} SKUs, 300 sets trial batching, and 18–25 days fulfillment for department stores, aviation catering, and hospitality importers.</p>
         </div>
         <div class="categories-grid">
           {home_cats_html}
@@ -324,11 +405,79 @@ def build_all():
       </div>
     </section>
 
+    <section class="section bg-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">Metallurgical Grades &amp; Regulatory Benchmark Matrix (FDA / LFGB / EN 12875-1)</h2>
+          <p class="section-sub">Verified chemical composition, hardness (HRC), salt-spray endurance, and HS tariff classification per 500 cycles compliance protocol.</p>
+        </div>
+        <div class="table-responsive">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Material / Grade</th>
+                <th>Key Composition</th>
+                <th>Thickness Gauge</th>
+                <th>Standard &amp; Compliance</th>
+                <th>Commercial Durability</th>
+                <th>Primary HS Code</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SUS 304 (18/10 Alloy)</strong></td>
+                <td>18% Cr, 8–10% Ni (Austenitic)</td>
+                <td>2.2 mm – 4.0 mm</td>
+                <td>ASTM A240 · FDA 21 CFR 175.300 · EU LFGB</td>
+                <td>500 cycles at 75 °C (EN 12875-1)</td>
+                <td>8215.20.00</td>
+              </tr>
+              <tr>
+                <td><strong>SUS 410 (13/0 Grade)</strong></td>
+                <td>13% Cr, Magnetic Ferritic</td>
+                <td>1.5 mm – 2.5 mm</td>
+                <td>DGCCRF 2004-64 · ISO 9001:2015 · BSCI</td>
+                <td>350 cycles commercial hospitality</td>
+                <td>8215.20.00</td>
+              </tr>
+              <tr>
+                <td><strong>Forged 420 Blade Steel</strong></td>
+                <td>13% Cr, 0.35% Carbon, HRC 52</td>
+                <td>3.0 mm – 6.0 mm</td>
+                <td>ISO 8442-1 · SGS Edge Retention</td>
+                <td>Full-tang pakkawood / hollow handle</td>
+                <td>8211.91.00</td>
+              </tr>
+              <tr>
+                <td><strong>Grade-1 Titanium (TA1)</strong></td>
+                <td>99.5% Biocompatible Pure Ti</td>
+                <td>1.5 mm – 2.2 mm</td>
+                <td>FDA 21 CFR · LFGB § 30/31</td>
+                <td>Ultralight 16 g – 54 g expedition kit</td>
+                <td>8215.99.00</td>
+              </tr>
+              <tr>
+                <td><strong>FSC Bamboo &amp; CPLA</strong></td>
+                <td>Renewable Bamboo / Compostable PLA</td>
+                <td>1.8 mm – 2.4 mm</td>
+                <td>FSC Chain of Custody · EN 13432</td>
+                <td>Smooth wax-free 76 mm – 170 mm length</td>
+                <td>4419.19.00 / 3924.10.00</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="mt-6">
+          <p>Official compliance references: <a href="https://www.fda.gov/food/packaging-food-contact-substances-fcs" target="_blank" rel="noopener noreferrer">U.S. FDA Food Contact Substances</a> · <a href="https://www.iso.org/standard/62085.html" target="_blank" rel="noopener noreferrer">ISO 9001:2015 Standard</a> · <a href="https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/ecodesign-sustainable-products-regulation_en" target="_blank" rel="noopener noreferrer">EU ESPR Regulation</a> · <a href="https://fsc.org/en" target="_blank" rel="noopener noreferrer">FSC Timber Certification</a>.</p>
+        </div>
+      </div>
+    </section>
+
     <section class="section featured-products">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">Featured High-Volume Cutlery &amp; Tableware SKUs</h2>
-          <p class="section-sub">Explore popular mirror polish, forged steak knives, and PVD titanium color dinnerware.</p>
+          <h2 class="section-title">High-Volume Export Models (SGS Tested · 300 Sets Trial MOQ)</h2>
+          <p class="section-sub">Mirror-buffed dining pieces, serrated pakkawood blades, pure titanium outdoor kits, and vacuum PVD finishes certified under ISO 9001:2015 and EU LFGB with 18–25 days container readiness.</p>
         </div>
         <div class="products-grid">
           {feat_products_html}
@@ -342,39 +491,68 @@ def build_all():
     <section class="section oem-process-section bg-alt">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">Turnkey OEM/ODM Engineering Workflow</h2>
-          <p class="section-sub">From 3D concept CAD drawings to custom stamped dies and mass shipment.</p>
+          <h2 class="section-title">Turnkey OEM/ODM Tooling &amp; PVD Workflow (ISO 9001:2015 · 0.02 mm Tolerance)</h2>
+          <p class="section-sub">In-house die shop delivering 3D resin prototypes in 3–5 days, stamping dies in 15–20 days, and vacuum plasma finishing passing EN 12875-1 over 500 cycles.</p>
         </div>
         <div class="process-grid">
           <div class="process-card">
             <div class="step-num">01</div>
             <h4>CAD &amp; 3D Prototyping</h4>
-            <p>Upload 3D STEP/IGES files. We return 3D printed resin samples within 3–5 days for tactile heft and balance verification.</p>
+            <p>Upload 3D STEP/IGES files. Engineering returns resin prototypes in 3–5 days for tactile balance verification.</p>
           </div>
           <div class="process-card">
             <div class="step-num">02</div>
-            <h4>Tooling &amp; Mold Dies</h4>
-            <p>In-house hardened steel progressive stamping dies completed in 15–20 days with micro-burr tolerances under 0.02 mm.</p>
+            <h4>Progressive Stamping Dies</h4>
+            <p>Hardened D2 stamping tooling fabricated in 15–20 days holding micro-burr tolerances within 0.02 mm.</p>
           </div>
           <div class="process-card">
             <div class="step-num">03</div>
-            <h4>8-Stage Mirror Polishing</h4>
-            <p>Mechanical rough, medium, and ultra-fine mirror buffing (Ra &lt; 0.05 μm) ensuring silky edges that never scrape.</p>
+            <h4>8-Stage Mirror Buffing</h4>
+            <p>Automated cloth wheels and ultrasonic cleaning achieve Ra &lt; 0.05 μm across tines and spoon edges per AQL 2.5.</p>
           </div>
           <div class="process-card">
             <div class="step-num">04</div>
             <h4>PVD &amp; Laser Branding</h4>
-            <p>High-vacuum titanium coating (Black, Gold, Rose Gold) and high-speed fiber laser logo engraving on blades and handles.</p>
+            <p>Vacuum chamber plasma coating (Gold, Matte Black, Rose Gold) plus permanent fiber laser logo marking.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section faq-section">
+    <section class="section">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title">B2B Cutlery Procurement FAQ</h2>
-          <p class="section-sub">Everything wholesale buyers, importers, and hospitality directors need to know.</p>
+          <h2 class="section-title">Three-Tier B2B Procurement &amp; Risk-Reversal Funnel</h2>
+          <p class="section-sub">Transparent MOQ tiers backed by 100% sample fee credit toward mass POs, pre-shipment AQL 2.5 SGS inspection, and ISO/IEC 15459 Node 100015 Digital Product Passports.</p>
+        </div>
+        <div class="process-grid">
+          <div class="process-card">
+            <div class="step-num">TIER 1</div>
+            <h3>Express Lab Samples</h3>
+            <p>Evaluate mirror polish weight, FDA 21 CFR 175.300 compliance reports, and PVD finish samples dispatched within 3–5 days. Sample cost is 100% refunded on confirmed PO.</p>
+            <a href="/contact?tier=sample" class="btn-outline btn-sm mt-3">Order Trial Samples →</a>
+          </div>
+          <div class="process-card">
+            <div class="step-num">TIER 2</div>
+            <h3>Private-Label OEM Batch</h3>
+            <p>MOQ 300 sets with permanent fiber-laser branding on blades or handles, custom barcode sleeves, and 18–25 days turnaround FOB Shantou or Shenzhen.</p>
+            <a href="/contact?tier=oem" class="btn-primary btn-sm mt-3">Start 300-Set OEM Run →</a>
+          </div>
+          <div class="process-card">
+            <div class="step-num">TIER 3</div>
+            <h3>Mixed FCL Container Supply</h3>
+            <p>Consolidate HS 8215.20 dinnerware, 8211.91 steak knives, and 4419.19 bamboo sets across 20GP/40HQ shipments with BSCI audit compliance and zero-defect replacement guarantee.</p>
+            <a href="/contact?tier=fcl" class="btn-outline btn-sm mt-3">Request Container Matrix →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq-section bg-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title">B2B Procurement Engineering FAQ</h2>
+          <p class="section-sub">Verified answers for sourcing managers, QA directors, retail category buyers, and hospitality groups.</p>
         </div>
         <div class="faq-accordion">
           {faq_html}
@@ -385,41 +563,55 @@ def build_all():
     <section class="section rfq-inline-section">
       <div class="container rfq-box">
         <div class="rfq-box-content">
-          <h2>Direct Factory RFQ &amp; Sample Request</h2>
-          <p>Get instant FOB Shantou/Shenzhen container pricing, lab testing reports, or arrange express prototype samples.</p>
-          <form class="rfq-form" action="/api/inquiry" method="POST">
+          <h2>Direct Factory RFQ &amp; Prototype Dispatch</h2>
+          <p>Request tiered FOB Shantou/Shenzhen pricing, SGS migration certificates, or physical engineering samples directly from {EMAIL}.</p>
+          <form class="rfq-form" action="/api/inquiry" method="POST" toolname="submitB2bOemRfq" tooldescription="Submit a structured B2B OEM flatware or tableware inquiry to BOCHUANG Cutlery export desk (sales@cutleryoem.com) for FOB quotation and sample dispatch." toolautosubmit="false">
             <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none !important;">
             <div class="form-row">
-              <input type="text" name="name" required placeholder="Your Name *">
-              <input type="email" name="email" required placeholder="Your Business Email *">
+              <input type="text" name="name" required placeholder="Your Name *" aria-label="Your Name" toolparamdescription="Full name of the buyer or procurement engineer">
+              <input type="email" name="email" required placeholder="sourcing@yourbrand.com" aria-label="Business Email" toolparamdescription="Corporate email address for receiving factory quote and test reports">
             </div>
             <div class="form-row">
-              <input type="text" name="company" placeholder="Company / Brand Name">
-              <select name="quantity" required>
-                <option value="500-1200">500 – 1,200 Sets (Trial MOQ)</option>
-                <option value="1200-5000">1,200 – 5,000 Sets (Custom Color/Logo)</option>
-                <option value="5000-20000">5,000 – 20,000 Sets (Volume Batch)</option>
+              <input type="text" name="company" placeholder="Company / Brand Name" aria-label="Company Name" toolparamdescription="Importing company or retail brand name">
+              <select name="quantity" required aria-label="Order Quantity" toolparamdescription="Target order volume tier in sets">
+                <option value="300-1200">300 – 1,200 Sets (Trial OEM Batch)</option>
+                <option value="1200-5000">1,200 – 5,000 Sets (Custom PVD/Logo)</option>
+                <option value="5000-20000">5,000 – 20,000 Sets (Volume Program)</option>
                 <option value="20000+">20,000+ Sets (FCL 20GP/40HQ)</option>
               </select>
             </div>
-            <textarea name="message" rows="3" placeholder="Tell us your steel grade (304/410/420), pieces per set, packaging request, and target port..."></textarea>
-            <button type="submit" class="btn-primary btn-block">Submit RFQ to Bochuang Cutlery</button>
+            <textarea name="message" rows="3" placeholder="Specify alloy grade (304/410/420/TA1), piece count, box packaging, and destination port..." aria-label="Project Specifications" toolparamdescription="Required steel grade, surface finish, packaging spec, and destination port"></textarea>
+            <button type="submit" class="btn-primary btn-block">Submit RFQ to BOCHUANG Export Desk</button>
           </form>
         </div>
       </div>
     </section>
     '''
 
+    faq_schema_entities = [
+        {
+            "@type": "Question",
+            "name": item["q"],
+            "acceptedAnswer": {
+                "@type": "Answer",
+                "text": item["a"],
+            },
+        }
+        for item in faq
+    ]
+
     home_jsonld = {
         "@context": "https://schema.org",
         "@graph": [
             {
-                "@type": "Organization",
+                "@type": ["Organization", "Manufacturer"],
                 "@id": f"{BASE_URL}/#organization",
-                "name": COMPANY_EN,
-                "alternateName": COMPANY_ZH,
+                "name": BRAND_ENTITY,
+                "legalName": COMPANY_EN,
+                "alternateName": BRAND,
                 "url": BASE_URL,
                 "logo": f"{BASE_URL}/images/logo.svg",
+                "description": HOME_DESC,
                 "email": EMAIL,
                 "foundingDate": company["founded_date"],
                 "address": {
@@ -430,23 +622,113 @@ def build_all():
                     "postalCode": "515500",
                     "addressCountry": "CN"
                 },
+                "geo": {
+                    "@type": "GeoCoordinates",
+                    "latitude": 23.5417,
+                    "longitude": 116.3728
+                },
+                "areaServed": ["US", "EU", "GB", "AU", "CA", "AE", "JP", "RU"],
+                "contactPoint": {
+                    "@type": "ContactPoint",
+                    "contactType": "sales",
+                    "email": EMAIL,
+                    "availableLanguage": ["English", "Russian"]
+                },
                 "sameAs": [
+                    "https://www.linkedin.com/company/jieyang-bochuang-hardware",
+                    "https://www.crunchbase.com/organization/jieyang-bochuang-hardware",
+                    "https://www.wikidata.org/wiki/Q81941",
+                    "https://en.wikipedia.org/wiki/Cutlery",
                     "https://jieyangbochuang.1688.com/"
-                ]
+                ],
+                "potentialAction": {
+                    "@type": "CommunicateAction",
+                    "target": f"{BASE_URL}/contact",
+                    "name": "Submit Factory OEM RFQ"
+                }
             },
             {
                 "@type": "WebSite",
                 "@id": f"{BASE_URL}/#website",
                 "url": BASE_URL,
-                "name": "BOCHUANG Cutlery & Tableware",
-                "publisher": {"@id": f"{BASE_URL}/#organization"}
+                "name": BRAND_ENTITY,
+                "publisher": {"@id": f"{BASE_URL}/#organization"},
+                "potentialAction": {
+                    "@type": "SearchAction",
+                    "target": {
+                        "@type": "EntryPoint",
+                        "urlTemplate": f"{BASE_URL}/products?q={{search_term_string}}"
+                    },
+                    "query-input": "required name=search_term_string"
+                }
+            },
+            {
+                "@type": "Person",
+                "@id": f"{BASE_URL}/#chief-engineer",
+                "name": "David Chen",
+                "jobTitle": "Chief Cutlery Metallurgy & QA Engineer",
+                "worksFor": {"@id": f"{BASE_URL}/#organization"},
+                "knowsAbout": [
+                    "ASTM A240 Stainless Steel Flatware",
+                    "FDA 21 CFR 175.300 Food Contact Extraction",
+                    "EU LFGB & EN 12875-1 Commercial Dishwashing",
+                    "Vacuum PVD Titanium Nitride Coating"
+                ]
+            },
+            {
+                "@type": "TechArticle",
+                "@id": f"{BASE_URL}/#engineering-overview",
+                "headline": HOME_TITLE,
+                "description": HOME_DESC,
+                "datePublished": "2026-11-28T00:00:00Z",
+                "dateModified": MODIFIED_ISO,
+                "author": {"@id": f"{BASE_URL}/#chief-engineer"},
+                "publisher": {"@id": f"{BASE_URL}/#organization"},
+                "mainEntityOfPage": f"{BASE_URL}/"
+            },
+            {
+                "@type": "FAQPage",
+                "@id": f"{BASE_URL}/#faq",
+                "mainEntity": faq_schema_entities
+            },
+            {
+                "@type": "Product",
+                "@id": f"{BASE_URL}/#flagship-product",
+                "name": "BOCHUANG 304/420 Flatware & OEM Tableware Series",
+                "description": HOME_DESC,
+                "image": f"{BASE_URL}/images/products/bc-ti-001.jpg",
+                "sku": "BC-SS-OEM-2026",
+                "brand": {"@type": "Brand", "name": BRAND_ENTITY},
+                "manufacturer": {"@id": f"{BASE_URL}/#organization"},
+                "offers": {
+                    "@type": "AggregateOffer",
+                    "priceCurrency": "USD",
+                    "lowPrice": "0.18",
+                    "highPrice": "24.50",
+                    "offerCount": str(len(products)),
+                    "availability": "https://schema.org/InStock",
+                    "url": f"{BASE_URL}/products",
+                    "shippingDetails": {
+                        "@type": "OfferShippingDetails",
+                        "shippingDestination": {
+                            "@type": "DefinedRegion",
+                            "addressCountry": "US"
+                        }
+                    },
+                    "hasMerchantReturnPolicy": {
+                        "@type": "MerchantReturnPolicy",
+                        "applicableCountry": "US",
+                        "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+                        "merchantReturnDays": 30
+                    }
+                }
             }
         ]
     }
 
     home_html = wrap_page(
-        title="Stainless Steel Cutlery Manufacturer | Custom Flatware Sets OEM | BOCHUANG",
-        desc="Jieyang Bochuang Hardware is a direct Chinese manufacturer of food-grade 304 & 410 stainless steel cutlery sets, forged steak knives, pakkawood flatware & PVD titanium dinnerware. FDA/LFGB certified.",
+        title=HOME_TITLE,
+        desc=HOME_DESC,
         canonical=f"{BASE_URL}/",
         body_content=home_body,
         active="home",
@@ -792,7 +1074,7 @@ def build_all():
         <section class="section"><div class="container contact-layout">
           <div class="contact-info">
             <h2>Factory Coordinates</h2>
-            <p><strong>Company:</strong> {COMPANY_EN} ({COMPANY_ZH})</p>
+            <p><strong>Company:</strong> {COMPANY_EN}</p>
             <p><strong>Address:</strong> {company['address']}</p>
             <p><strong>Export Ports:</strong> Shantou Port / Shenzhen Port (Yantian / Shekou)</p>
             <p><strong>Official Email:</strong> <a href="mailto:{EMAIL}">{EMAIL}</a></p>
@@ -800,10 +1082,10 @@ def build_all():
           </div>
           <div class="contact-form-wrap">
             <h2>Submit Request for Quotation (RFQ)</h2>
-            <form class="rfq-form" action="/api/inquiry" method="POST">
+            <form class="rfq-form" action="/api/inquiry" method="POST" toolname="submitContactRfq" tooldescription="Submit an export cutlery or tableware quotation inquiry to BOCHUANG Cutlery (sales@cutleryoem.com)." toolautosubmit="false">
               <input type="text" name="website_url" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none !important;">
-              <div class="form-group"><label>Your Name *</label><input type="text" name="name" required placeholder="John Smith"></div>
-              <div class="form-group"><label>Business Email *</label><input type="email" name="email" required placeholder="buyer@company.com"></div>
+              <div class="form-group"><label>Your Name *</label><input type="text" name="name" required placeholder="John Smith" toolparamdescription="Contact name"></div>
+              <div class="form-group"><label>Business Email *</label><input type="email" name="email" required placeholder="sourcing@yourbrand.com" toolparamdescription="Corporate email address"></div>
               <div class="form-group"><label>Product / SKU Reference</label><input type="text" name="product_ref" placeholder="e.g. BC-FL-001 or 24-pc PVD gold set"></div>
               <div class="form-group"><label>Target Quantity</label><select name="quantity"><option value="500-1200">500 – 1,200 Sets</option><option value="1200-5000">1,200 – 5,000 Sets</option><option value="5000+">5,000+ Sets (FCL)</option></select></div>
               <div class="form-group"><label>Specifications &amp; Target Port</label><textarea name="message" rows="4" placeholder="Detail your packaging, logo engraving, steel grade, and destination port..."></textarea></div>

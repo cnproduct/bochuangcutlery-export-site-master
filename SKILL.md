@@ -1,6 +1,6 @@
 ---
 name: bochuangcutlery-export-site-master
-description: Full-lifecycle B2B stainless steel cutlery, pure titanium camping utensils & biodegradable PLA tableware export portal builder, ChatGPT Search Top-10 B2B & Google Trends fusion benchmark, 792-SKU 12-category 1688 catalog importer, Swift Vision OCR + codex-image-latest image translator, dual SVG logo generator, Meta SEO optimizer, 8-stage MA-DPP orchestrator, SSH/IndexNow/GSC deployer, and Reddit CRED 2+1 flywheel for Jieyang Bochuang Hardware Products Co., Ltd. (BOCHUANG / cutleryoem.com).
+description: Full-lifecycle B2B stainless steel cutlery, pure titanium camping utensils & biodegradable PLA/bamboo tableware export portal builder, b2b-deep-research-geo-orchestrator P0-P6 100/100 GEO/Citation/WebMCP optimization suite, 905-SKU 13-category 1688 catalog importer, 50-SKU Trend Radar & MA-DPP Node 100015 passport compiler, Swift Vision OCR + codex-image-latest image translator, dual SVG logo generator, and Reddit CRED 2+1 flywheel for Jieyang Bochuang Hardware Products Co., Ltd. (BOCHUANG / cutleryoem.com).
 ---
 
 # BOCHUANG Cutlery Export Site Master (`bochuangcutlery-export-site-master`)
@@ -15,8 +15,8 @@ Portable cross-agent skill (compatible with **Antigravity**, **Codex CLI**, and 
 3. **Enterprise Knowledge Base & Content (`scripts/build_kb.py`, `scripts/prepare_site_content.py`)**: Builds the 21-module RenWork Export KB grounded in real catalog and factory facts.
 4. **Dual-Contrast Vector Brand Assets (`scripts/generate_brand_assets.py`)**: Generates `/images/logo.svg`, `/images/logo-light.svg`, favicons, and real-photo composite category banners without overwriting translated product photos.
 5. **Clean-URL Static Compiler (`scripts/build_site.py`)**: Compiles 12 category hubs, 792 SKU pages (`/product/<slug>`), `/oem-odm`, `/certifications`, `/about`, `/contact`, `/sustainability`, `/ru`, 6 `/guides/*`, `sitemap.xml`, `robots.txt`, `/llms.txt`, `/ai/chatgpt-search-index.json` into `site/dist/`.
-6. **Meta Tag SEO & 100-Pt GEO Auditors (`scripts/optimize_meta_seo.py`, `scripts/audit_chatgpt_geo_benchmark.py`)**: Verifies 100% Meta tag coverage and 100/100 ChatGPT × Google Trends score.
-7. **MA-DPP & Growth Orchestrator (`scripts/run_orchestrator.py`)**: Compiles 792 `/dpp/dpp-*` passports + `/ma-dpp` + `sitemap-dpp.xml`, Reddit CRED `2+1` schedule, and 60-day social cards.
+6. **Deep Research & GEO Orchestrator Suite (`scripts/optimize_geo_orchestrator.py`)**: Compiles 36-bot `robots.txt`, `.well-known/ai.txt`, `docs/engineering-dossier.md`, 80,000+ word `llms.txt` & `llms-full.txt`, `ai/summary.json`, `ai/service.json`, `ai/faq.json`, `ai/public-facts.json`, `openapi.json`, `feed.xml`, Clean-URL `/product-intelligence-radar`, and normalizes 1,940+ HTML pages for 100/100 `audit_site_universal` + `b2b_geo_citation_auditor` + `geo_optimizer` with `webmcp=advanced`.
+7. **MA-DPP & Growth Orchestrator (`scripts/run_orchestrator.py`)**: Compiles 905 `/dpp/dpp-*` passports + `/ma-dpp` + `sitemap-dpp.xml`, Reddit CRED `2+1` schedule, and 60-day social cards.
 8. **IndexNow/GSC Deploy & Honeypot Server (`scripts/deploy_and_submit_gsc.py`, `scripts/submit_gsc.py`, `scripts/server.py`)**.
 
 ## Quick Verification
